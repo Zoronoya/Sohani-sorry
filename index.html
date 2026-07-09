@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>I'm Sorry 🥺</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #5c6bc0;
+            --glass: rgba(255, 255, 255, 0.8);
+            --glass-border: rgba(255, 255, 255, 0.9);
+            --shadow: 0 25px 50px -12px rgba(92, 107, 192, 0.25);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(-45deg, #a18cd1, #fbc2eb, #8fd3f4, #e0c3fc);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            font-family: 'Outfit', sans-serif;
+            overflow: hidden;
+            position: relative;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        #particle-canvas {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 0; pointer-events: none;
+        }
+
+        .card {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 40px 25px;
+            border-radius: 40px;
+            box-shadow: var(--shadow);
+            text-align: center;
+            width: 88%;
+            max-width: 380px;
+            position: relative;
+            z-index: 10;
+            border: 1px solid rgba(255,255,255,0.8);
+        }
+
+        .gif-area {
+            width: 100%; height: 240px;
+            border-radius: 30px; overflow: hidden;
+            margin-bottom: 25px;
+            background: rgba(255,255,255,0.5);
+            display: flex; align-items: center; justify-content: center;
+        }
+        
+        .gif-area img { width: 100%; height: 100%; object-fit: cover; }
+
+        h1 {
+            color: #3f51b5; font-size: 2rem; margin: 0 0 12px; font-weight: 900;
+            background: linear-gradient(45deg, #3f51b5, #5c6bc0);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle { color: #555; font-size: 1.1rem; margin-bottom: 35px; font-weight: 600; }
+
+        .btn-container {
+            display: flex; justify-content: center; gap: 16px;
+            position: relative; width: 100%;
+        }
+
+        button {
+            padding: 18px 32px; border-radius: 100px; border: none;
+            font-size: 1.1rem; font-weight: 800; cursor: pointer;
+            font-family: 'Outfit', sans-serif; min-width: 120px;
+        }
+
+        .btn-yes {
+            background: linear-gradient(135deg, #5c6bc0 0%, #3f51b5 100%);
+            color: white;
+            box-shadow: 0 10px 25px rgba(92, 107, 192, 0.4);
+            z-index: 10;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+            100% { transform: scale(1); }
+        }
+
+        .btn-no {
+            background: white; color: #5c6bc0;
+            z-index: 99999;
+            position: relative;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            border: 2px solid #e8eaf6;
+            will-change: left, top;
+            transition: left 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), 
+                        top 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        .spacer { width: 120px; height: 60px; visibility: hidden; }
+        .hidden { display: none; }
+
+        @media (max-width: 400px) {
+            h1 { font-size: 1.7rem; }
+            .card { padding: 30px 20px; }
+            button { font-size: 1rem; padding: 14px 24px; min-width: 100px; }
+            .spacer { width: 100px; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="particle-canvas"></canvas>
+
+    <div class="card" id="questionCard">
+        <div class="gif-area">
+            <img src="1.jpeg" alt="Photo 1">
+        </div>
+        
+        <h1>I am so sorry,<br>Honey 🥺</h1>
+        <div class="subtitle">Please forgive me? Na bangaram Kadha 🤍</div>
+
+        <div class="btn-container" id="btnContainer">
+            <button class="btn-yes" id="yesBtn">I Forgive You ✨</button>
+            <button class="btn-no" id="noBtn">No 😤</button>
+        </div>
+    </div>
+
+    <div class="card hidden" id="successCard">
+        <div class="gif-area">
+            <img src="2.jpeg" alt="Photo 2">
+        </div>
+        <h1>YAYYYY!! 🎉🤍</h1>
+        <div class="subtitle">Thank you for forgiving me! You're the best 🥰</div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+
+        const isMobile = window.innerWidth < 768;
+        const particleCount = isMobile ? 25 : 50; 
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        class Particle {
+            constructor() { this.reset(); }
+            reset() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height;
+                this.size = Math.random() * 15 + 5;
+                this.speedX = Math.random() * 0.5 - 0.25;
+                this.speedY = Math.random() * 0.5 - 0.25;
+                this.opacity = Math.random() * 0.5 + 0.1;
+                this.symbol = ['🤍', '✨', '🥺', '💧'][Math.floor(Math.random() * 4)];
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (this.x < 0 || this.x > width) this.speedX *= -1;
+                if (this.y < 0 || this.y > height) this.speedY *= -1;
+            }
+            draw() {
+                ctx.globalAlpha = this.opacity;
+                ctx.font = `${this.size}px Arial`;
+                ctx.fillStyle = '#ffffff';
+                ctx.fillText(this.symbol, this.x, this.y);
+            }
+        }
+
+        const particles = Array.from({ length: particleCount }, () => new Particle());
+
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+            particles.forEach(p => { p.update(); p.draw(); });
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        const yesBtn = document.getElementById('yesBtn');
+        const noBtn = document.getElementById('noBtn');
+        const questionCard = document.getElementById('questionCard');
+        const successCard = document.getElementById('successCard');
+        const btnContainer = document.getElementById('btnContainer');
+
+        let isRunningAway = false;
+        let isMoving = false; 
+
+        const noTexts = ["Still mad? 🥺", "I'm really sorry 😣", "My heart... 💔", "Pwease forgive me? 🌸", "Just click Yes! 🤍"];
+
+        function runAway() {
+            if (isMoving) return; 
+
+            if (!isRunningAway) {
+                const spacer = document.createElement('div');
+                spacer.className = 'spacer';
+                btnContainer.appendChild(spacer);
+                
+                const rect = noBtn.getBoundingClientRect();
+                document.body.appendChild(noBtn);
+                
+                noBtn.style.position = 'fixed';
+                noBtn.style.left = rect.left + 'px';
+                noBtn.style.top = rect.top + 'px';
+                noBtn.style.width = rect.width + 'px';
+                isRunningAway = true;
+            }
+
+            const viewportW = window.innerWidth;
+            const viewportH = window.innerHeight;
+            const btnW = noBtn.offsetWidth;
+            const btnH = noBtn.offsetHeight;
+            const margin = 40;
+
+            const maxLeft = viewportW - btnW - margin;
+            const maxTop = viewportH - btnH - margin;
+
+            const newLeft = margin + Math.random() * (maxLeft - margin);
+            const newTop = margin + Math.random() * (maxTop - margin);
+
+            noBtn.style.left = newLeft + 'px';
+            noBtn.style.top = newTop + 'px';
+            
+            const randomText = noTexts[Math.floor(Math.random() * noTexts.length)];
+            noBtn.innerText = randomText;
+
+            isMoving = true;
+            setTimeout(() => { isMoving = false; }, 300);
+        }
+        
+        if (window.matchMedia("(pointer: fine)").matches) {
+            document.addEventListener('mousemove', (e) => {
+                if (isMoving) return; 
+
+                const rect = noBtn.getBoundingClientRect();
+                const btnCenterX = rect.left + rect.width / 2;
+                const btnCenterY = rect.top + rect.height / 2;
+
+                const distance = Math.sqrt(
+                    Math.pow(e.clientX - btnCenterX, 2) + 
+                    Math.pow(e.clientY - btnCenterY, 2)
+                );
+
+                if (distance < 100) runAway();
+            });
+        }
+
+        noBtn.addEventListener('touchstart', (e) => { e.preventDefault(); runAway(); });
+        noBtn.addEventListener('click', (e) => { e.preventDefault(); runAway(); });
+
+        yesBtn.addEventListener('click', () => {
+            if (isRunningAway) noBtn.remove();
+            questionCard.classList.add('hidden');
+            successCard.classList.remove('hidden');
+            
+            confetti({ 
+                particleCount: 150, 
+                spread: 70, 
+                origin: { y: 0.6 },
+                colors: ['#5c6bc0', '#8fd3f4', '#fbc2eb', '#ffffff'] 
+            });
+        });
+    </script>
+</body>
+</html>
